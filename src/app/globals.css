@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* クラスベースのダークモード切替を使う場合のみ有効化 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 動的に切り替わる変数 */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+/* 静的なデザイントークン（CSS 変数兼ユーティリティになる） */
+@theme {
+  --color-brand: #2563eb;
+  --color-brand-foreground: #ffffff;
+}
+
+/* 他の CSS 変数を参照するトークンは @theme inline を使用 */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}

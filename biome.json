@@ -13,12 +13,31 @@
     "indentStyle": "space",
     "indentWidth": 2
   },
+  "tailwind": {
+    "stylesheet": "./src/app/globals.css",
+    "attributes": ["class", "className"]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "error"
+      },
+      "nursery": {
+        "useTailwindSortedClasses": {
+          "level": "info",
+          "fix": "safe"
+        },
+        "useTailwindStaticClassStrings": "warn",
+        "noTailwindConflictingClasses": "error",
+        "useTailwindShorthandClasses": "info",
+        "noTailwindLegacyImportant": "warn"
       }
     }
   },
