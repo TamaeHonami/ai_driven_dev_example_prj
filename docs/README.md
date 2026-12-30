@@ -1,69 +1,41 @@
-# リポジトリ構成と運用ルール
+# Documentation Map (SSOT Index)
 
-Google Workspace（ドキュメント・NotebookLM・Web版 Gemini）で整理した仕様と、Claude Code での実装・1次レビュー、Web版 Gemini での2次レビューを無理なく回すためのリポジトリ構成および管理ルールです。
+このファイルは、AIエージェントおよび開発者が**必要なドキュメントだけを選択的に参照するための目次（マップ）**です。
+タスクに関係しないファイルは読み込まず、まず下の表から該当するパスを特定して参照してください。
 
-## 推奨ディレクトリ構成
+## 1. 確定仕様の正本（SSOT）: `docs/specs/`
+実装・修正に着手する前に、対象機能に該当する仕様書のみを参照してください。
 
-```text
-repo-root/
-├── GEMINI.md
-├── package.json
-├── tsconfig.json
-├── .gitignore
-├── docs/
-│   ├── README.md                          # Googleドキュメント/NotebookLMとのリンク一覧・SSOTルール
-│   ├── specs/                             # 確定仕様の正本（Markdown・差分管理）
-│   │   ├── 00-overview.md
-│   │   └── features/
-│   │       └── auth-flow.md
-│   ├── decisions/                         # 設計判断ログ（ADR: なぜその案にしたか）
-│   │   └── 0001-use-bundler-resolution.md
-│   └── reviews/                           # レビュー証跡・引き継ぎメモ（任意）
-│       └── templates/
-│           └── gemini-review.md
-├── src/
-│   ├── app          # ページとルーティング
-│   ├── components   # 再利用可能な UI コンポーネント
-│   ├── lib          # ユーティリティ関数や API クライアント
-│   └── ...
-└── tests/
-    └── ...
-```
+| 対象領域 / 機能 | ファイルパス | 1行概要 | 関連ソースコード |
+| :--- | :--- | :--- | :--- |
+| 全体概要 | `docs/specs/00-overview.md` | アプリ全体の目的、画面構成、共通ルール | `src/app/` |
+| Todo管理 | `docs/specs/features/todo-crud.md` | Todoの作成・一覧・更新・削除の仕様 | `src/features/todo/` |
+| 認証フロー | `docs/specs/features/auth-flow.md` | ログイン・セッション・権限チェックの仕様 | `src/features/auth/` |
 
-## 各ディレクトリの役割
+<!-- 新しい機能を追加したら、上記テーブルに1行追記してください -->
 
-- **`GEMINI.md`（ルート直下）**
-  gemini が最初に読む作業契約書です。`docs/specs/` を優先して読むこと、`tsc --noEmit` などの検証コマンド、触っては
-  いけない領域（秘密情報・生成物）を短く記載します。
-- **`docs/specs/`（仕様の正本・SSOT）**
-  Google ドキュメントや NotebookLM で練った内容を、実装着手時に Markdown へ転記してコミットします。PR 差分にコードと仕様書が同時に載るため、レビュー時に「仕様と実装のズレ」を検知しやすくなります。
-- **`docs/decisions/`（ADR）**
-  「なぜこのライブラリ/設計を選んだか」を残します。Web版 Gemini へのレビュー時にも、背景を説明する手間が減ります。
-- **`docs/reviews/templates/`（受け渡しテンプレ）**
-  1次レビュー結果や `git diff` の切り出しフォーマットを配置し、レビュー時の受け渡しを定型化します。
-- **`src/` と `tests/`**
-  Next.js (App Router) + bundler モード前提の TypeScript プロジェクト構成を配置します。
+## 2. 設計判断ログ（ADR）: `docs/decisions/`
+ライブラリ選定や破壊的変更など、「なぜその設計にしたか」を確認する必要がある場合のみ参照してください。
 
-## 仕様・変更背景の管理（役割分担）
+| 番号 | ファイルパス | 概要 | ステータス |
+| :--- | :--- | :--- | :--- |
+| 0001 | `docs/decisions/0001-use-bundler-resolution.md` | TypeScript の `moduleResolution: "bundler"` を採用した理由 | Adopted |
 
-コミットコメントを長文にせず、情報の性質に応じて保管場所を分けます。
+<!-- ステータス例: Proposed / Adopted / Superseded -->
 
-- **コミットコメント（短文・1行〜数行）**
-  何をしたかのみを記述します（例：`feat(auth): add token refresh handler`、`docs(spec): update auth timeout to 30m`）。
-  議論の経緯や長文の理由は書きません。
-- **PR / Issue の本文（変更単位の背景・レビュー文脈）**
-  変更理由、対応する仕様書・ドキュメント、1次/2次レビューの要点と対応結果をまとめます。
-- **`docs/specs/`（現在の仕様の正本・SSOT）**
-  実装とセットで更新する「いま有効な仕様」です。変更履歴は `git log -p docs/specs/` で追います。
-- **`docs/decisions/`（ADR：設計判断の背景）**
-  ライブラリ選定、認証方式、破壊的変更など「覆しにくい判断」や見送った代替案を短く残します。
-- **Google ドキュメント / NotebookLM（議論・ドラフト・一次資料）**
-  壁打ちの経緯や長文メモを置き、確定した結論だけ `docs/specs/` や `docs/decisions/` に転記します。
+## 3. レビュー・引き継ぎテンプレート: `docs/reviews/templates/`
+コードレビューや結果報告を行う際に使用するフォーマットです。
 
-## 運用ルール
+- `docs/reviews/templates/gemini-review.md` : レビュー結果・指摘事項・対応内容の出力テンプレート
 
-1. **Google ドキュメントの冒頭に GitHub パスを書く：** 逆引きできるように `SSOT: docs/specs/features/xxx.md` を1行記載します。
-2. **仕様変更は `docs/specs/` 先行：** コード修正を依頼する前に、仕様変更が必要なら `docs/specs/` を更新します。
-3. **レビュー記録は肥大化させない：** 長大な `git diff` の生ログはコミットせず、要約・指摘事項・対応結果（または PR 本文）に絞ります。
-4. **すべての変更に ADR を作らない：** 重要な設計判断に限定して `docs/decisions/` へ残します。
-5. **PR 説明文にリンクを貼る：** `Spec: docs/specs/features/xxx.md` と `ADR: docs/decisions/0001-xxx.md` を1行記載し、コミットコメントを短く保ちます。
+## 4. 外部資料（Google ドキュメント / NotebookLM）
+議論の経緯・壁打ち・一次資料は外部ツールで管理し、確定した結論のみを上記の `docs/specs/` や `docs/decisions/` に転記します。
+
+- **全体設計・壁打ちノート**: （Google ドキュメント / NotebookLM の URL）
+- **要件検討ドラフト**: （Google ドキュメント の URL）
+
+## 運用ルール（メンテナンス基準）
+1. **1行概要を必ず書く**: エージェントがファイルを開く前に「読むべきかどうか」を判断できるよう、概要欄は簡潔かつ具体的に記述する。
+2. **コードパスを紐づける**: 「関連ソースコード」列があると、`src/features/<feature>/` の修正時に逆引きしやすくなる。
+3. **Google ドキュメント側の逆引き**: 外部ドキュメントの冒頭には `SSOT: docs/specs/features/xxx.md` を記載し、相互リンクを保つ。
+4. **ファイル肥大化の防止**: 各仕様書は1機能あたり100〜250行程度を目安にし、大きくなったらファイルを分割してこの目次に追記する。
